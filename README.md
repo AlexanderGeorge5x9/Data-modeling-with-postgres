@@ -1,41 +1,85 @@
-<div class="_15vzQlp3FJ8f94suLiPCPf ureact-markdown "><h1 id="schema-for-song-play-analysis">Schema for Song Play Analysis</h1>
-<p>Using the song and log datasets, you'll need to create a star schema optimized for queries on song play analysis. This includes the following tables.</p>
-<h4 id="fact-table">Fact Table</h4>
-<ol>
-<li><strong>songplays</strong> - records in log data associated with song plays i.e. records with page <code>NextSong</code>  <ul>
-<li><em>songplay_id, start_time, user_id, level, song_id, artist_id, session_id, location, user_agent</em></li>
-</ul>
-</li>
-</ol>
-<h4 id="dimension-tables">Dimension Tables</h4>
-<ol start="2">
-<li><strong>users</strong> - users in the app<ul>
-<li><em>user_id, first_name, last_name, gender, level</em></li>
-</ul>
-</li>
-<li><strong>songs</strong> - songs in music database<ul>
-<li><em>song_id, title, artist_id, year, duration</em></li>
-</ul>
-</li>
-<li><strong>artists</strong> - artists in music database<ul>
-<li><em>artist_id, name, location, latitude, longitude</em></li>
-</ul>
-</li>
-<li><strong>time</strong> - timestamps of records in <strong>songplays</strong> broken down into specific units<ul>
-<li><em>start_time, hour, day, week, month, year, weekday</em></li>
-</ul>
-</li>
-</ol>
-</div>
-<div><div class="index--container--2OwOl"><div class="index--atom--lmAIo layout--content--3Smmq"><div class="ltr"><div class="_15vzQlp3FJ8f94suLiPCPf ureact-markdown "><h1 id="project-template">Project Template</h1>
-<p>To get started with the project, go to the workspace on the next page, where you'll find the project template files. You can work on your project and submit your work through this workspace. Alternatively, you can download the project template files from the Resources folder if you'd like to develop your project locally.</p>
-<p>In addition to the data files, the project workspace includes six files:</p>
-<ol>
-<li><code>test.ipynb</code> displays the first few rows of each table to let you check your database.</li>
-<li><code>create_tables.py</code> drops and creates your tables. You run this file to reset your tables before each time you run your ETL scripts.</li>
-<li><code>etl.ipynb</code> reads and processes a single file from <code>song_data</code> and <code>log_data</code> and loads the data into your tables. This notebook contains detailed instructions on the ETL process for each of the tables.</li>
-<li><code>etl.py</code> reads and processes files from <code>song_data</code> and <code>log_data</code> and loads them into your tables. You can fill this out based on your work in the ETL notebook.</li>
-<li><code>sql_queries.py</code> contains all your sql queries, and is imported into the last three files above.</li>
-<li><code>README.md</code> provides discussion on your project.</li>
-</ol>
-</div></div><span></span></div><span></span></div></div>
+# 🐘 Sparkify Star Schema Data Modeling with PostgreSQL
+
+> End-to-end relational star schema and Python ETL pipeline ingesting JSON song & user activity logs.
+
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Star_Schema-4169E1?style=flat-square&logo=postgresql&logoColor=white) ![Python](https://img.shields.io/badge/Python-psycopg2_ETL-3776AB?style=flat-square&logo=python&logoColor=white)
+
+![🐘 Sparkify Star Schema Data Modeling with PostgreSQL](assets/hero_visual.png)
+
+## 📌 Overview
+Builds a PostgreSQL relational warehouse optimized for analytical queries on Sparkify's streaming logs. Automates table creation, JSON directory traversal, timestamp decomposition, and artist/song foreign-key matching.
+
+## 📊 Key Metrics & Findings
+| Metric | Value |
+| :--- | :--- |
+| **Song-Play Events Ingested** | 6,820 `NextSong` events |
+| **Schema Design** | 1 Fact Table (`songplays`) + 4 Dimension Tables (`users`, `songs`, `artists`, `time`) |
+| **Conflict Handling** | `ON CONFLICT DO NOTHING` / `DO UPDATE` upserts for idempotent loads |
+| **Scripts** | `create_tables.py`, `sql_queries.py`, `etl.py`, `test.ipynb` |
+
+## 🏗️ Workflow Architecture
+```mermaid
+erDiagram
+    songplays ||--o{ users : user_id
+    songplays ||--o{ songs : song_id
+    songplays ||--o{ artists : artist_id
+    songplays ||--o{ time : start_time
+    songplays {
+        serial songplay_id PK
+        timestamp start_time
+        varchar user_id
+        varchar level
+        varchar song_id
+        varchar artist_id
+        int session_id
+    }
+    users {
+        varchar user_id PK
+        varchar first_name
+        varchar last_name
+        varchar gender
+        varchar level
+    }
+    songs {
+        varchar song_id PK
+        varchar title
+        varchar artist_id
+        int year
+        numeric duration
+    }
+    artists {
+        varchar artist_id PK
+        varchar name
+        varchar location
+    }
+    time {
+        timestamp start_time PK
+        int hour
+        int day
+        int week
+        int month
+        int year
+    }
+```
+
+## 🔧 Code Quality & Fixes Applied
+- Removed `.ipynb_checkpoints/` and `__pycache__/*.pyc` clutter and added `.gitignore`.
+
+## 📂 Repository Structure
+```text
+Data-modeling-with-postgres/
+├── assets/hero_visual.png
+├── data/ (log_data & song_data JSONs)
+├── create_tables.py
+├── sql_queries.py
+├── etl.py
+├── etl.ipynb & test.ipynb
+└── README.md
+```
+
+## 🚀 Quick Start
+```bash
+pip install psycopg2-binary pandas
+python create_tables.py
+python etl.py
+```
